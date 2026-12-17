@@ -28,6 +28,24 @@ app.get('/avg-product-by-categorycode', async (req, resp) => {
     }
 });
 
+app.get('/count-product-by-familycode', async (req, resp) => {
+
+    try {
+        const result = await Product.findAll({
+            attributes: [
+                'familyCode',
+                [sequelize.fn('COUNT', sequelize.col('*')), 'Productos por Marca'],
+            ],
+            group: ['familyCode']
+        })
+
+        resp.status(200).json(result)
+    } catch (error) {
+        console.error('Error al consultar cantidad de productos marca:', error)
+        resp.status(500).json({ mensaje: 'Ocurrió un error al consultar la cantidad de productos por marca' })
+    }
+});
+
 app.listen(5000, () => {
     console.log('ejecutando backend')
 })
